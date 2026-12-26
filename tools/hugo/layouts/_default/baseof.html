@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  {{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="{{ "chroma.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body>
+<header class="bar">
+  <a class="site" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+  <fieldset class="switch">
+    <legend>Show</legend>
+    <label data-platform="github"><input type="checkbox" value="github" checked> GitHub</label>
+    <label data-platform="gitlab"><input type="checkbox" value="gitlab" checked> GitLab</label>
+  </fieldset>
+</header>
+<div class="layout">
+  <nav class="chapters" aria-label="Chapters">
+    <ol>
+      {{ $current := . }}
+      {{ range site.RegularPages.ByWeight }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq . $current }} class="active" aria-current="page"{{ end }}>{{ .Title }}</a></li>
+      {{ end }}
+    </ol>
+  </nav>
+  <main>
+    {{ block "main" . }}{{ end }}
+    {{ if not .IsHome }}
+    <div class="pager">
+      {{ $pages := site.RegularPages.ByWeight }}
+      {{/* Hugo counts from the end of the list: .Next is the chapter before, .Prev the one after */}}
+      {{ with $pages.Next . }}<a href="{{ .RelPermalink }}">Previous: {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+      {{ with $pages.Prev . }}<a href="{{ .RelPermalink }}">Next: {{ .Title }}</a>{{ end }}
+    </div>
+    {{ end }}
+  </main>
+</div>
+<script src="{{ "platforms.js" | relURL }}"></script>
+{{ if .Store.Get "hasMermaid" }}
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral" });
+  /* a diagram in a hidden section has no size, so it is drawn when it becomes visible */
+  window.renderMermaid = () => mermaid.run({ nodes: [...document.querySelectorAll("pre.mermaid:not([data-processed])")].filter(e => e.offsetParent) });
+  window.renderMermaid();
+</script>
+{{ end }}
+</body>
+</html>

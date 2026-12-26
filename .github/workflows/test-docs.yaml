@@ -1,0 +1,40 @@
+# Runs the examples of the tutorial (tools/test-docs.py) and the example project.
+name: Test the examples
+
+on:
+  push:
+    paths: ["docs/**", "examples/**", "tools/test-docs.py", ".github/workflows/test-docs.yaml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install uv
+      - run: tools/test-docs.py --schemas
+
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/bike-share
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt -r requirements-train.txt
+      - run: python -m pytest
+      - run: TARGET=dev ./deploy.sh
+      - run: python simulate.py --bikes 8 --days 2 && python collect.py
+      - run: python train.py && python gate.py

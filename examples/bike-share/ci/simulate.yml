@@ -1,0 +1,26 @@
+simulate:
+  stage: test
+  needs: [test]
+  timeout: 30 minutes
+  parallel:
+    matrix:
+      - BIKES: ["8", "10", "12"]
+        SEED: ["1", "2", "3"]
+  script:
+    - python simulate.py --days "$DAYS" --bikes "$BIKES" --seed "$SEED"
+  artifacts:
+    paths: [results/]
+    expire_in: 30 days
+  rules:
+    - if: $EXPERIMENT == "simulate"
+
+collect:
+  stage: test
+  needs: [simulate]
+  script:
+    - python collect.py | tee summary.md
+  artifacts:
+    paths: [summary.md, results/]
+    expire_in: 90 days
+  rules:
+    - if: $EXPERIMENT == "simulate"

@@ -1,0 +1,11 @@
+# created by Python
+__pycache__/
+.venv/
+
+# created by our programs
+report.txt
+results/
+model/
+
+# secrets: never commit these
+.env

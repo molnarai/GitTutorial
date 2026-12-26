@@ -1,0 +1,55 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "develop"
+      variables:
+        TARGET: dev
+    - if: $CI_COMMIT_BRANCH == "uat"
+      variables:
+        TARGET: uat
+    - if: $CI_COMMIT_BRANCH == "main"
+      variables:
+        TARGET: prod
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+default:
+  image: python:3.13
+
+test:
+  stage: test
+  variables:
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+  cache:
+    key:
+      files: [requirements.txt]
+    paths: [.cache/pip]
+  script:
+    - pip install -r requirements.txt
+    - python -m pytest
+
+deploy:
+  stage: deploy
+  environment:
+    name: $TARGET
+  resource_group: $TARGET
+  script:
+    - ./deploy.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "push"
+      when: never
+    - if: $TARGET == "prod"
+      when: manual
+    - if: $TARGET
+
+variables:
+  EXPERIMENT:
+    value: "none"
+    options: ["none", "simulate", "train"]
+    description: "Experiment to run in this pipeline"
+  DAYS:
+    value: "100"
+    description: "Simulated days per run"
+
+include:
+  - local: ci/simulate.yml
+  - local: ci/train.yml

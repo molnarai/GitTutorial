@@ -1,0 +1,17 @@
+train:
+  stage: test
+  timeout: 1 hour
+  script:
+    - pip install -r requirements-train.txt
+    - python train.py
+    - python gate.py
+  artifacts:
+    when: always
+    name: model-$CI_COMMIT_SHORT_SHA
+    paths: [model/]
+    expire_in: 30 days
+  rules:
+    - if: $EXPERIMENT == "train"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: [train.py, params.json, requirements-train.txt, data/demand.csv]

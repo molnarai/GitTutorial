@@ -1,0 +1,48 @@
+name: Simulation
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Simulated days per run
+        type: number
+        default: 100
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        bikes: [8, 10, 12]
+        seed: [1, 2, 3]
+    env:
+      DAYS: ${{ inputs.days }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: >-
+          python simulate.py --days "$DAYS"
+          --bikes ${{ matrix.bikes }} --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: run-${{ matrix.bikes }}-${{ matrix.seed }}
+          path: results/
+
+  collect:
+    needs: simulate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: run-*
+          path: results
+          merge-multiple: true
+      - run: python3 collect.py | tee -a "$GITHUB_STEP_SUMMARY"

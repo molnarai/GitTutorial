@@ -1,0 +1,7 @@
+{
+  "seed": 1,
+  "test_share": 0.25,
+  "trees": 100,
+  "max_depth": 8,
+  "max_error": 6.0
+}
