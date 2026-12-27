@@ -22,6 +22,7 @@ Needs git and uv (https://docs.astral.sh/uv/).
 """
 import argparse
 import difflib
+import http.client
 import json
 import os
 import re
@@ -162,14 +163,26 @@ def links():
             if file not in anchors or (a and a not in anchors[file])]
 
 
+def report(level, text):
+    """Print a message; on GitHub also as an annotation, which is readable without the log."""
+    print(f"{level}: {text}", flush=True)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::{level}::{escaped}", flush=True)
+
+
 def schemas():
     import jsonschema
     files = [("github", p) for p in (EXAMPLE / ".github/workflows").glob("*.yml")]
     files += [("gitlab", EXAMPLE / ".gitlab-ci.yml")] + [("gitlab", p) for p in (EXAMPLE / "ci").glob("*.yml")]
     problems = []
     for kind, url in SCHEMAS.items():
-        with urllib.request.urlopen(url, timeout=30) as r:
-            validator = jsonschema.Draft7Validator(json.load(r))
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                validator = jsonschema.Draft7Validator(json.load(r))
+        except (OSError, ValueError, http.client.HTTPException) as e:      # the site is down or refuses us
+            report("warning", f"{kind} pipelines not checked, no schema from {url}: {e}")
+            continue
         for k, p in files:
             if k == kind:
                 data = {("on" if key is True else key): v for key, v in yaml.safe_load(p.read_text()).items()}
@@ -189,7 +202,10 @@ def main():
         jobs = [pool.submit(chapter, p, args.update) for p in paths] + ([pool.submit(schemas)] if args.schemas else [])
         problems = [x for j in jobs for x in j.result()]
     problems += links()
-    print("\n\n".join(problems) if problems else f"{len(paths)} files, no problems")
+    for problem in problems:
+        report("error", problem)
+    if not problems:
+        print(f"{len(paths)} files, no problems")
     sys.exit(bool(problems))
 
 
