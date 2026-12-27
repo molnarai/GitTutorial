@@ -6,7 +6,6 @@ baseURL = "https://git-tutorial.molnar.ai/"
 title = "Git Tutorial"
 languageCode = "en"
 disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
-relativeURLs = true
 
 [params]
   kind = "tutorial"
