@@ -1,6 +1,11 @@
-/* Colours of the categories of this tutorial; everything else is in km.css. */
+/* Colours of the categories of this tutorial; everything else is in the shared theme. */
 [data-theme="dark"] { --github: #7fb2ea; --gitlab: #eda35f; --on: #14181d; }
 [data-theme="light"] { --github: #2563a8; --gitlab: #a8500f; --on: #ffffff; }
 @media print { :root, [data-theme="dark"] { --github: #2563a8; --gitlab: #a8500f; --on: #ffffff; } }
 [data-platform="github"] { --c: var(--github); }
 [data-platform="gitlab"] { --c: var(--gitlab); }
+/* the switch stands at the right of the header, beside the theme buttons */
+@media (min-width: 901px) {
+  .app-header .switch { margin-left: auto; }
+  .app-header .switch + .segmented { margin-left: 0; }
+}
