@@ -2,4 +2,4 @@ module github.com/molnarai/GitTutorial
 
 go 1.21
 
-require github.com/molnarai/molnar-hugo-theme v1.0.1 // indirect
+require github.com/molnarai/molnar-hugo-theme v1.5.2 // indirect
