@@ -12,9 +12,15 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
   org = "molnar"
   chat = true
 
-# Besides index.html, publish index.json: the text that the chat widget searches.
+# How the tutorial appears on https://www.molnar.ai/learn/. Its picture: tools/hugo/assets/imgs/tiles/git.png (3:2)
+[params.catalog]
+  id = "git"
+  summary = "From the first commit to the pipeline, on GitHub and GitLab."
+  topics = ["git", "ci-cd"]
+
+# Besides index.html, publish index.json (the text that the chat widget searches) and catalog.json (for the Learn page).
 [outputs]
-  home = ["html", "json"]
+  home = ["html", "json", "catalog"]
 
 [markup.goldmark.renderer]
   unsafe = false
