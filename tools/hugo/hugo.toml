@@ -16,7 +16,9 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
 [params.catalog]
   id = "git"
   summary = "From the first commit to the pipeline, on GitHub and GitLab."
-  topics = ["git", "ci-cd"]
+  updated = "2026-12-26"   # change it with the text: the page sorts by it
+  concepts = ["git", "ci-cd"]
+  # used_in = ["msa8700"]   # classes that link to this tutorial
 
 # Besides index.html, publish index.json (the text that the chat widget searches) and catalog.json (for the Learn page).
 [outputs]
